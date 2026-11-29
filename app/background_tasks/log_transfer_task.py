@@ -14,4 +14,4 @@ def log_transfer_action(sender_id: int, recipient_id: int, amount: Decimal) -> N
         )
     except Exception as e:
         transfer_logger.error(f"Ошибка при логировании трансфера: {e}")
-        raise e
+        raise
