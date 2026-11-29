@@ -1,12 +1,12 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.middlewares.global_log import middleware_for_log
-from app.routers.auth import router as auth_router
-from app.routers.wallet import router as wallet_router
-from app.routers.transfers import router as transfer_router
 from app.exceptions.base_exceptions import AppException
 from app.logger_manager import exceptions_logger
+from app.middlewares.global_log import middleware_for_log
+from app.routers.auth import router as auth_router
+from app.routers.transfers import router as transfer_router
+from app.routers.wallet import router as wallet_router
 
 app = FastAPI(
     title="B2B Transfer",

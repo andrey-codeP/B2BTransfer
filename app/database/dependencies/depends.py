@@ -1,7 +1,8 @@
-from sqlalchemy.ext.asyncio import AsyncSession
-from fastapi import Depends
+from collections.abc import AsyncGenerator
+from typing import Annotated
 
-from typing import Annotated, AsyncGenerator
+from fastapi import Depends
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database.connection import async_session
 from app.database.uow import UnitOfWork

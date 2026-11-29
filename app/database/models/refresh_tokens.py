@@ -1,10 +1,13 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
-from sqlalchemy import String, ForeignKey, DateTime, func
+from sqlalchemy import DateTime, ForeignKey, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.models.base import Base
 
+if TYPE_CHECKING:
+    from app.database.models.user import UserTable
 
 class RefreshToken(Base):
     """Таблица для хранения рефреш-токенов"""

@@ -1,6 +1,6 @@
-from fastapi import APIRouter, status, Response
-
 from decimal import Decimal
+
+from fastapi import APIRouter, Response, status
 
 from app.database.dependencies.services_dep import WalletServiceDep
 from app.schemas.wallet import SWalletResponse
