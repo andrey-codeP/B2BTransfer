@@ -17,6 +17,11 @@ jobs:
           POSTGRES_USER: test
           POSTGRES_PASSWORD: test
           POSTGRES_DB: test
+
+          ACCESS_TOKEN_EXPIRE_MINUTES: "15"
+          REFRESH_TOKEN_EXPIRE_DAYS: "30"
+          SECRET_KEY: "dummy_secret_key_for_ci_only_1234567890"
+          ALGORITHM: "HS256"
         ports:
           - 5433:5432
         options: >-
