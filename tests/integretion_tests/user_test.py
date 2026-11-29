@@ -1,8 +1,9 @@
-from httpx import AsyncClient
-from fastapi import status
 import asyncio
+from datetime import UTC, datetime, timedelta
+
 import pytest
-from datetime import datetime, timezone, timedelta
+from fastapi import status
+from httpx import AsyncClient
 from sqlalchemy import update
 
 from app.database.models import RefreshToken
@@ -84,7 +85,7 @@ async def test_refresh_token_expired_in_db(
         await session.execute(
             update(RefreshToken)
             .where(RefreshToken.refresh_token == hashed)
-            .values(expires_at=datetime.now(timezone.utc) - timedelta(minutes=1))
+            .values(expires_at=datetime.now(UTC) - timedelta(minutes=1))
         )
         await session.commit()
 
@@ -198,7 +199,7 @@ async def test_login_user_if_not_exist(test_client: AsyncClient):
 async def test_login_if_password_no_correct(test_client: AsyncClient, user_model: dict):
     """тестируем логин если пользователь с юзернеймом есть но пароль не верен"""
 
-    reg = await test_client.post("/auth/registry", json=user_model)
+    await test_client.post("/auth/registry", json=user_model)
 
     fake_payload = {
         "username": user_model.get("username"),

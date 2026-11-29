@@ -1,10 +1,10 @@
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, delete, update
 
-from datetime import datetime, timedelta, timezone
-
-from app.exceptions.token_exception import InvalidTokenError
 from app.database.models import RefreshToken
+from app.exceptions.token_exception import InvalidTokenError
 
 
 class RefreshTokenRepository:
@@ -37,7 +37,7 @@ class RefreshTokenRepository:
         grace period: оставляем старый токен валидным на 10 секунд,
         чтобы параллельные запросы с фронтенда не получили 401
         """
-        grace_expire = datetime.now(timezone.utc) + timedelta(seconds=seconds)
+        grace_expire = datetime.now(UTC) + timedelta(seconds=seconds)
         query = (
             update(RefreshToken)
             .where(

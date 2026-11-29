@@ -1,14 +1,14 @@
-from fastapi.security import OAuth2PasswordBearer
-from fastapi import Depends, HTTPException, status
 import hashlib
 import uuid
-import jwt
-
-from datetime import datetime, timezone, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
-from app.exceptions.token_exception import InvalidTokenError
+import jwt
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+
 from app.config import settings
+from app.exceptions.token_exception import InvalidTokenError
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 
@@ -24,7 +24,7 @@ class JWTManager:
         """создаем аксес токен"""
         payload = {
             "sub": str(user_id),
-            "exp": datetime.now(timezone.utc)
+            "exp": datetime.now(UTC)
             + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
             "type": "access",
             "jti": str(uuid.uuid4()),
@@ -37,7 +37,7 @@ class JWTManager:
         """создаем рефреш токен"""
         payload = {
             "sub": str(user_id),
-            "exp": datetime.now(timezone.utc)
+            "exp": datetime.now(UTC)
             + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
             "type": "refresh",
             "jti": str(uuid.uuid4()),

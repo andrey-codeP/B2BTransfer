@@ -1,11 +1,11 @@
-from datetime import timedelta, datetime, timezone
+from datetime import UTC, datetime, timedelta
 
+from app.config import settings
+from app.database.uow import UnitOfWork
 from app.exceptions.token_exception import InvalidTokenError
 from app.exceptions.user_exception import IncorrectPasswordError, UserNotFoundError
-from app.database.uow import UnitOfWork
-from app.security.login import TokenManager
 from app.security import password_manager
-from app.config import settings
+from app.security.login import TokenManager
 
 
 class LoginService:
@@ -29,7 +29,7 @@ class LoginService:
 
         access_token = TokenManager.create_access_token(user.id)
         refresh_token = TokenManager.create_refresh_token(user.id)
-        expire_at = datetime.now(timezone.utc) + timedelta(
+        expire_at = datetime.now(UTC) + timedelta(
             days=settings.REFRESH_TOKEN_EXPIRE_DAYS
         )
         hashed_refresh_token = TokenManager.hash_token(refresh_token)
@@ -54,13 +54,13 @@ class LoginService:
         async with self.uow as uow:
             token_in_db = await uow.token_rep.get_refresh_token(hashed_token)
 
-            if token_in_db.expires_at < datetime.now(timezone.utc):
+            if token_in_db.expires_at < datetime.now(UTC):
                 raise InvalidTokenError()
 
             new_access_token = TokenManager.create_access_token(user_id)
             new_refresh_token = TokenManager.create_refresh_token(user_id)
 
-            new_expire_at = datetime.now(timezone.utc) + timedelta(
+            new_expire_at = datetime.now(UTC) + timedelta(
                 days=settings.REFRESH_TOKEN_EXPIRE_DAYS
             )
 
