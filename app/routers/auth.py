@@ -45,12 +45,12 @@ async def login_user(
     return {"access_token": access_token, "token_type": "bearer"}
 
 
-@router.post("/refresh", status_code=status.HTTP_200_OK)
+@router.post("/refresh", status_code=status.HTTP_200_OK, response_model=None)
 async def refresh_access_token(
     response: Response,
     login_service: LoginServiceDep,
     refresh_token: Annotated[str | None, Cookie()] = None,  # <--- берем саму куку
-) -> dict | JSONResponse:
+) -> dict:
     if not refresh_token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
