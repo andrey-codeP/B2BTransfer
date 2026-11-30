@@ -1,10 +1,15 @@
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import DECIMAL, ForeignKey
-
 from decimal import Decimal
+from typing import TYPE_CHECKING
+
+from sqlalchemy import DECIMAL, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.models.base import Base
 
+if TYPE_CHECKING:
+    from app.database.models.history import HistoryTransferTable
+    from app.database.models.transfers import TransferTable
+    from app.database.models.user import UserTable
 
 class WalletTable(Base):
     """кошелек для юзера"""

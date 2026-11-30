@@ -1,6 +1,6 @@
-from fastapi import Request, Response
-
 from time import perf_counter
+
+from fastapi import Request, Response
 
 from app.logger_manager import global_logger
 
@@ -23,11 +23,11 @@ async def middleware_for_log(request: Request, call_next) -> Response:
         )
         return response
 
-    except Exception as e:
+    except Exception:
         finally_time_ms = (perf_counter() - start_time) * 1000
 
         global_logger.error(
             f"X-- Запрос {request.method} на {request.url.path} "
             f"упал с ошибкой за {finally_time_ms:.2f} мс"
         )
-        raise e
+        raise

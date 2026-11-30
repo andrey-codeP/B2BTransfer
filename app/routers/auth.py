@@ -1,14 +1,13 @@
-from fastapi.security import OAuth2PasswordRequestForm
-from fastapi.responses import JSONResponse
-from fastapi import APIRouter, status, Depends, Response, Cookie, HTTPException
-
 from typing import Annotated
 
-from app.exceptions.token_exception import InvalidTokenError
-from app.database.dependencies.services_dep import UserServiceDep, LoginServiceDep
-from app.security.login import TokenManager
-from app.schemas.user import SUserResponse, SUserCreate
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
+from fastapi.responses import JSONResponse
+from fastapi.security import OAuth2PasswordRequestForm
+
 from app.config import settings
+from app.database.dependencies.services_dep import LoginServiceDep, UserServiceDep
+from app.exceptions.token_exception import InvalidTokenError
+from app.schemas.user import SUserCreate, SUserResponse
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -46,12 +45,12 @@ async def login_user(
     return {"access_token": access_token, "token_type": "bearer"}
 
 
-@router.post("/refresh", status_code=status.HTTP_200_OK)
+@router.post("/refresh", status_code=status.HTTP_200_OK, response_model=None)
 async def refresh_access_token(
     response: Response,
     login_service: LoginServiceDep,
     refresh_token: Annotated[str | None, Cookie()] = None,  # <--- берем саму куку
-) -> dict | JSONResponse:
+) -> dict:
     if not refresh_token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

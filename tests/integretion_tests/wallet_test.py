@@ -1,7 +1,7 @@
+import pytest
+import pytest_asyncio
 from fastapi import status
 from httpx import AsyncClient
-import pytest_asyncio
-import pytest
 
 from tests.conftest import RegisteredUser
 

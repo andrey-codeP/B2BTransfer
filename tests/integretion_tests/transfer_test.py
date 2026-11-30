@@ -1,11 +1,11 @@
-from httpx import AsyncClient
-from fastapi import status
-import pytest_asyncio
-import pytest
-
+import asyncio
 from dataclasses import dataclass
 from decimal import Decimal
-import asyncio
+
+import pytest
+import pytest_asyncio
+from fastapi import status
+from httpx import AsyncClient
 
 from app.repository.history import HistoryRepository
 from app.repository.wallet import WalletRepository

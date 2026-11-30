@@ -1,22 +1,15 @@
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine, AsyncEngine
-from httpx import AsyncClient, ASGITransport
-from fastapi import status
-import pytest
-import pytest_asyncio
-
-from typing import AsyncGenerator
+from collections.abc import AsyncGenerator
 from dataclasses import dataclass
 
-from app.database.dependencies.depends import get_session
-from app.main import app
-from app.database.models.base import Base
-from app.database.models import (
-    TransferTable,
-    WalletTable,
-    UserTable,
-    HistoryTransferTable,
-)
+import pytest
+import pytest_asyncio
+from fastapi import status
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 
+from app.database.dependencies.depends import get_session
+from app.database.models.base import Base
+from app.main import app
 
 DATABASE_URL = "postgresql+asyncpg://test:test@127.0.0.1:5433/test"
 

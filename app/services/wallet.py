@@ -1,9 +1,9 @@
+from app.database.uow import UnitOfWork
 from app.exceptions.wallet_exception import (
     WalletAlreadyExistsError,
     WalletNotFoundError,
 )
 from app.schemas.wallet import SWalletResponse
-from app.database.uow import UnitOfWork
 
 
 class WalletService:

@@ -1,12 +1,12 @@
-from fastapi import Depends
-
 from typing import Annotated
 
+from fastapi import Depends
+
 from app.database.dependencies.depends import UOWDep
-from app.services.user import UserServices
 from app.services.login import LoginService
-from app.services.wallet import WalletService
 from app.services.transfers import TransferService
+from app.services.user import UserServices
+from app.services.wallet import WalletService
 
 
 def get_user_service(uow: UOWDep) -> UserServices:

@@ -1,8 +1,8 @@
+from app.database.models import UserTable
+from app.database.uow import UnitOfWork
 from app.exceptions.user_exception import UsernameAlreadyExistsError, UserNotFoundError
 from app.schemas.user import SUserCreate, SUserResponse
-from app.database.models import UserTable
 from app.security import password_manager
-from app.database.uow import UnitOfWork
 
 
 class UserServices:

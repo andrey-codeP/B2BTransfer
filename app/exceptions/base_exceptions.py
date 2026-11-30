@@ -11,7 +11,6 @@ class AppError(ABC):
     @abstractmethod
     def to_dict(self) -> dict:
         """метод для сериализации ошибки в ответ для клиента"""
-        pass
 
 
 class AppException(Exception, AppError):

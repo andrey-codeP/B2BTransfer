@@ -1,12 +1,13 @@
+from types import TracebackType
+from typing import Self
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from types import TracebackType
-
-from app.repository.user import UserRepository
-from app.repository.wallet import WalletRepository
-from app.repository.transfers import TransferRepository
 from app.repository.history import HistoryRepository
 from app.repository.token import RefreshTokenRepository
+from app.repository.transfers import TransferRepository
+from app.repository.user import UserRepository
+from app.repository.wallet import WalletRepository
 
 
 class UnitOfWork:
@@ -23,7 +24,7 @@ class UnitOfWork:
         self.history_rep = HistoryRepository(session)
         self.token_rep = RefreshTokenRepository(session)
 
-    async def __aenter__(self) -> "UnitOfWork":
+    async def __aenter__(self) -> Self:
         self._transaction = await self.session.begin()
         return self
 

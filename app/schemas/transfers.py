@@ -1,12 +1,12 @@
-from pydantic import BaseModel, ConfigDict, Field
 from decimal import Decimal
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class STransferBase(BaseModel):
     """соблюдаем DRY наследуя все классы
     не от BaseModel, а от базы"""
 
-    pass
 
 
 class STransferCreate(STransferBase):
@@ -14,7 +14,7 @@ class STransferCreate(STransferBase):
     для создания трансфера в бд"""
 
     recipient_user_id: int
-    amount: Decimal = Field(gt=Decimal("0"))
+    amount: Decimal = Field(gt=Decimal(0))
 
 
 class STransferResponse(STransferBase):
@@ -22,7 +22,7 @@ class STransferResponse(STransferBase):
     о трансфере мы отдаем юзеру"""
 
     id: int
-    amount: Decimal = Field(gt=Decimal("0"))
+    amount: Decimal = Field(gt=Decimal(0))
     from_wallet_id: int
     to_wallet_id: int
 
