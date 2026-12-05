@@ -9,6 +9,7 @@ from app.database.models.base import Base
 if TYPE_CHECKING:
     from app.database.models.user import UserTable
 
+
 class RefreshToken(Base):
     """Таблица для хранения рефреш-токенов"""
 

@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from app.database.models.transfers import TransferTable
     from app.database.models.user import UserTable
 
+
 class WalletTable(Base):
     """кошелек для юзера"""
 

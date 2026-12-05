@@ -8,7 +8,6 @@ class STransferBase(BaseModel):
     не от BaseModel, а от базы"""
 
 
-
 class STransferCreate(STransferBase):
     """валидируем то, что юзер присылает нам из вне
     для создания трансфера в бд"""
