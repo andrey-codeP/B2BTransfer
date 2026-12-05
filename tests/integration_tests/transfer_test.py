@@ -29,7 +29,7 @@ async def funded_transfer_actors(
     """
     создаёт отправителя с балансом 100 и получателя с балансом 10
     """
-    # создаем владельцев и их кашельки
+    # создаем владельцев и их кошельки
     recipient_data = {
         "username": "recipient_user",
         "password": "password123",
@@ -83,7 +83,7 @@ async def test_transfer_with_two_user(
     funded_transfer_actors: TransferActors,
     monkeypatch,
 ):
-    """тестируем паралельный перевод с кошелька A на кошелек B и с B на A"""
+    """тестируем параллельный перевод с кошелька A на кошелек B и с B на A"""
 
     actors_model = funded_transfer_actors
 
@@ -100,7 +100,7 @@ async def test_transfer_with_two_user(
             await asyncio.sleep(0.5)
         return await original_lock(self, wallet_id)
 
-    # применяем замедленее
+    # применяем замедление
     monkeypatch.setattr(WalletRepository, "get_wallet_by_id_for_update", slow_lock)
 
     transfer_1 = test_client.post(
@@ -126,7 +126,7 @@ async def test_transfer_with_two_user(
             actors_model.recipient_id
         )
 
-        # првоеряем правильно ли начислились деньги
+        # проверяем правильно ли перевелись деньги
         assert sender_wallet.balance == Decimal("100.00")
         assert recipient_wallet.balance == Decimal("10.00")
 
@@ -145,3 +145,49 @@ async def test_transfer_with_two_user(
 
         assert sender_amounts == [Decimal("-10.00"), Decimal("10.00")]
         assert recipient_amounts == [Decimal("-10.00"), Decimal("10.00")]
+
+
+@pytest.mark.asyncio
+async def test_transfer_insufficient_funds(
+    test_client: AsyncClient, funded_transfer_actors: TransferActors
+):
+    actors_model = funded_transfer_actors
+
+    transfer_1 = await test_client.post(
+        "/transfers/transfer",
+        headers=actors_model.sender_headers,
+        json={
+            "recipient_user_id": actors_model.recipient_id,
+            "amount": "3577534775437.00",
+        },
+    )
+
+    assert transfer_1.status_code == status.HTTP_402_PAYMENT_REQUIRED
+    assert transfer_1.json()["message"] == "insufficient Funds"
+
+
+@pytest.mark.asyncio
+async def test_transfer_to_self(
+    test_client: AsyncClient, funded_transfer_actors: TransferActors
+):
+    actors_model = funded_transfer_actors
+    transfer_1 = await test_client.post(
+        "/transfers/transfer",
+        headers=actors_model.sender_headers,
+        json={"recipient_user_id": actors_model.sender_id, "amount": "65473852.10"},
+    )
+    assert transfer_1.status_code == status.HTTP_402_PAYMENT_REQUIRED
+    assert transfer_1.json()["message"] == "self transfer"
+
+
+@pytest.mark.asyncio
+async def test_unauthorized_transfer(
+    test_client: AsyncClient, funded_transfer_actors: TransferActors
+):
+    actors_model = funded_transfer_actors
+    transfer_1 = await test_client.post(
+        "/transfers/transfer",
+        headers=None,
+        json={"recipient_user_id": actors_model.sender_id, "amount": "65473852.10"},
+    )
+    assert transfer_1.status_code == status.HTTP_401_UNAUTHORIZED
