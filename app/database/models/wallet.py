@@ -24,7 +24,7 @@ class WalletTable(Base):
     )
 
     user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+        ForeignKey("users.id", ondelete="RESTRICT"), unique=True, nullable=False
     )
 
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
