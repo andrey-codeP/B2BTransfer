@@ -4,6 +4,7 @@ from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordRequestForm
 
+from app.cache.rate_limit import RateLimitDep
 from app.config import settings
 from app.database.dependencies.services_dep import LoginServiceDep, UserServiceDep
 from app.exceptions.token_exception import InvalidTokenError
@@ -21,7 +22,7 @@ async def registry_user(user_service: UserServiceDep, user_data: SUserCreate):
     return user
 
 
-@router.post("/login", status_code=status.HTTP_200_OK)
+@router.post("/login", status_code=status.HTTP_200_OK, dependencies=[RateLimitDep])
 async def login_user(
     login_service: LoginServiceDep,
     user_data: Annotated[OAuth2PasswordRequestForm, Depends()],
@@ -45,7 +46,7 @@ async def login_user(
     return {"access_token": access_token, "token_type": "bearer"}
 
 
-@router.post("/refresh", status_code=status.HTTP_200_OK, response_model=None)
+@router.post("/refresh", status_code=status.HTTP_200_OK)
 async def refresh_access_token(
     response: Response,
     login_service: LoginServiceDep,
