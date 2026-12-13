@@ -12,3 +12,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+  redis-test:
+    image: redis:8.2.0
+    restart: always
+    ports:
+      - "6380:6379"
