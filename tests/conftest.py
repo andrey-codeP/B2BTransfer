@@ -1,5 +1,6 @@
 from collections.abc import AsyncGenerator
 from dataclasses import dataclass
+from decimal import Decimal
 
 import pytest
 import pytest_asyncio
@@ -12,6 +13,7 @@ from app.cache.redis_conn import get_redis
 from app.database.dependencies.depends import get_session
 from app.database.models.base import Base
 from app.main import app
+from app.repository import WalletRepository
 
 DATABASE_URL = "postgresql+asyncpg://test:test@127.0.0.1:5433/test"
 
@@ -80,6 +82,74 @@ async def registered_user(test_client, user_model) -> RegisteredUser:
     return RegisteredUser(
         id=user_id,
         headers={"Authorization": f"Bearer {token}"},
+    )
+
+
+@dataclass
+class TransferActors:
+    """модель для отправителя и получателя"""
+
+    sender_id: int
+    sender_headers: dict
+    recipient_id: int
+    recipient_headers: dict
+
+
+@pytest_asyncio.fixture
+async def funded_transfer_actors(
+    test_client: AsyncClient, registered_user: RegisteredUser, session_factory
+):
+    """
+    создаёт отправителя с балансом 100 и получателя с балансом 10
+    """
+    # создаем владельцев и их кошельки
+    recipient_data = {
+        "username": "recipient_user",
+        "password": "password123",
+    }  # данные получателя
+
+    reg = await test_client.post("/auth/registry", json=recipient_data)
+    assert reg.status_code == status.HTTP_201_CREATED
+
+    recipient_id = reg.json()["id"]
+
+    login = await test_client.post(
+        "/auth/login",
+        data={
+            "username": recipient_data["username"],
+            "password": recipient_data["password"],
+        },
+    )
+    recipient_token = login.json()["access_token"]
+    recipient_headers = {
+        "Authorization": f"Bearer {recipient_token}",
+    }
+    await test_client.post(
+        "/wallet/", headers=recipient_headers
+    )  # создает кошелек получателю
+    await test_client.post(
+        "/wallet/", headers=registered_user.headers
+    )  # создает кошелек отправителю
+
+    # начисляем балансы через репозиторий
+    async with session_factory() as session:
+        repo = WalletRepository(session)
+
+        # отправителю — 100
+        sender_wallet = await repo.get_wallet_by_user_id(registered_user.id)
+        sender_wallet.balance = Decimal("100.00")
+
+        # получателю — 10
+        recipient_wallet = await repo.get_wallet_by_user_id(recipient_id)
+        recipient_wallet.balance = Decimal("10.00")
+
+        await session.commit()
+
+    return TransferActors(
+        sender_id=registered_user.id,
+        sender_headers=registered_user.headers,
+        recipient_id=recipient_id,
+        recipient_headers=recipient_headers,
     )
 
 

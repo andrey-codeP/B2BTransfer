@@ -1,26 +1,13 @@
 import asyncio
 import uuid
-from dataclasses import dataclass
 from decimal import Decimal
 
 import pytest
-import pytest_asyncio
 from fastapi import status
 from httpx import AsyncClient
 
 from app.repository.history import HistoryRepository
 from app.repository.wallet import WalletRepository
-from tests.conftest import RegisteredUser
-
-
-@dataclass
-class TransferActors:
-    """модель для отправителя и получателя"""
-
-    sender_id: int
-    sender_headers: dict
-    recipient_id: int
-    recipient_headers: dict
 
 
 @pytest.fixture
@@ -29,69 +16,11 @@ def idempotency_key():
     return {"Idempotency-Key": str(uuid.uuid4())}
 
 
-@pytest_asyncio.fixture
-async def funded_transfer_actors(
-    test_client: AsyncClient, registered_user: RegisteredUser, session_factory
-):
-    """
-    создаёт отправителя с балансом 100 и получателя с балансом 10
-    """
-    # создаем владельцев и их кошельки
-    recipient_data = {
-        "username": "recipient_user",
-        "password": "password123",
-    }  # данные получателя
-
-    reg = await test_client.post("/auth/registry", json=recipient_data)
-    assert reg.status_code == status.HTTP_201_CREATED
-
-    recipient_id = reg.json()["id"]
-
-    login = await test_client.post(
-        "/auth/login",
-        data={
-            "username": recipient_data["username"],
-            "password": recipient_data["password"],
-        },
-    )
-    recipient_token = login.json()["access_token"]
-    recipient_headers = {
-        "Authorization": f"Bearer {recipient_token}",
-    }
-    await test_client.post(
-        "/wallet/", headers=recipient_headers
-    )  # создает кошелек получателю
-    await test_client.post(
-        "/wallet/", headers=registered_user.headers
-    )  # создает кошелек отправителю
-
-    # начисляем балансы через репозиторий
-    async with session_factory() as session:
-        repo = WalletRepository(session)
-
-        # отправителю — 100
-        sender_wallet = await repo.get_wallet_by_user_id(registered_user.id)
-        sender_wallet.balance = Decimal("100.00")
-
-        # получателю — 10
-        recipient_wallet = await repo.get_wallet_by_user_id(recipient_id)
-        recipient_wallet.balance = Decimal("10.00")
-
-        await session.commit()
-
-    return TransferActors(
-        sender_id=registered_user.id,
-        sender_headers=registered_user.headers,
-        recipient_id=recipient_id,
-        recipient_headers=recipient_headers,
-    )
-
-
 @pytest.mark.asyncio
 async def test_transfer_with_two_user(
     test_client: AsyncClient,
     session_factory,
-    funded_transfer_actors: TransferActors,
+    funded_transfer_actors,
     monkeypatch,
 ):
     """тестируем параллельный перевод с кошелька A на кошелек B и с B на A"""
@@ -170,7 +99,7 @@ async def test_transfer_with_two_user(
 async def test_transfer_insufficient_funds(
     idempotency_key: dict,
     test_client: AsyncClient,
-    funded_transfer_actors: TransferActors,
+    funded_transfer_actors,
 ):
     """тест для случая недостатка средств"""
     actors_model = funded_transfer_actors
@@ -191,9 +120,7 @@ async def test_transfer_insufficient_funds(
 
 @pytest.mark.asyncio
 async def test_transfer_to_self(
-    idempotency_key: dict,
-    test_client: AsyncClient,
-    funded_transfer_actors: TransferActors,
+    idempotency_key: dict, test_client: AsyncClient, funded_transfer_actors
 ):
     """тест для проверки случая перевода себе"""
     actors_model = funded_transfer_actors
@@ -208,9 +135,7 @@ async def test_transfer_to_self(
 
 
 @pytest.mark.asyncio
-async def test_unauthorized_transfer(
-    test_client: AsyncClient, funded_transfer_actors: TransferActors
-):
+async def test_unauthorized_transfer(test_client: AsyncClient, funded_transfer_actors):
     """тест для случая когда осуществляется перевод будуще не авторизованным"""
     actors_model = funded_transfer_actors
     transfer_1 = await test_client.post(
@@ -226,7 +151,7 @@ async def test_idempotency_transfers(
     idempotency_key: dict,
     test_client: AsyncClient,
     session_factory,
-    funded_transfer_actors: TransferActors,
+    funded_transfer_actors,
     monkeypatch,
 ):
     """тест проверяющий корректно ли работает перевод с идемпотентностью с конкуренцией"""
@@ -236,13 +161,13 @@ async def test_idempotency_transfers(
     orig_lock = WalletRepository.get_wallets_by_user_ids_for_update
     lock_calls = 0
 
-    async def slow_lock(self, wallet_id: list):
+    async def slow_lock(self, user_ids: list[int]):
         """имитируем лаг на 1-м запросе"""
         nonlocal lock_calls
         lock_calls += 1
         if lock_calls == 1:
             await asyncio.sleep(0.5)
-        return await orig_lock(self, wallet_id)
+        return await orig_lock(self, user_ids)
 
     monkeypatch.setattr(
         WalletRepository, "get_wallets_by_user_ids_for_update", slow_lock
