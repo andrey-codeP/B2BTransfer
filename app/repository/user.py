@@ -44,7 +44,7 @@ class UserRepository:
         return user_model
 
     async def delete_by_id(self, user_id: int) -> bool:
-        """мягкое удаление по юзер айди"""
+        """мягкое удаление через юзер айди"""
         query = select(UserTable).where(
             UserTable.id == user_id, UserTable.is_active == True
         )

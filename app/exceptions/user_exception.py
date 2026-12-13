@@ -18,7 +18,7 @@ class UserNotFoundError(AppException):
 
 
 class IncorrectPasswordError(AppException):
-    """ошибка для некоректного пароля"""
+    """ошибка для некорректного пароля"""
 
     status_code = 401
     error_code = "incorrect_password"

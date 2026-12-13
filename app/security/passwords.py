@@ -6,7 +6,7 @@ hasher = PasswordHash.recommended()
 class PasswordManager:
     @staticmethod
     def create_hash_password(password: str) -> str:
-        """принимает пароль и возращает хеш"""
+        """принимает пароль и возвращает хеш"""
         return hasher.hash(password)
 
     @staticmethod

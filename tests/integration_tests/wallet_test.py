@@ -8,7 +8,7 @@ from tests.conftest import RegisteredUser
 
 @pytest_asyncio.fixture
 async def created_wallet(test_client: AsyncClient, registered_user: RegisteredUser):
-    """создаёт фикстуру которая создает кошелёк"""
+    """создаёт фикстуру, которая создает кошелёк"""
 
     response = await test_client.post("/wallet/", headers=registered_user.headers)
     assert response.status_code == status.HTTP_201_CREATED
@@ -39,7 +39,7 @@ async def test_create_wallet_duplicate(
 async def test_check_balance(
     test_client: AsyncClient, registered_user: RegisteredUser, created_wallet
 ):
-    """тестируем првоерку баланса"""
+    """тестируем проверку баланса"""
 
     response = await test_client.get("/wallet/", headers=registered_user.headers)
     assert response.status_code == status.HTTP_200_OK
@@ -61,7 +61,7 @@ async def test_check_balance_if_not_found(
 async def test_delete_wallet(
     test_client: AsyncClient, registered_user: RegisteredUser, created_wallet
 ):
-    """тестируем удаление кошелька, и убеждаемся то что API его не видет"""
+    """тестируем удаление кошелька, и убеждаемся то что API его не видит"""
 
     response = await test_client.delete("/wallet/", headers=registered_user.headers)
     assert response.status_code == status.HTTP_204_NO_CONTENT
@@ -76,7 +76,7 @@ async def test_delete_wallet(
 async def test_delete_wallet_if_not_found(
     test_client: AsyncClient, registered_user: RegisteredUser
 ):
-    """тетсриуем удаление кошелька если его нет"""
+    """тестируем удаление кошелька если его нет"""
 
     response = await test_client.delete("/wallet/", headers=registered_user.headers)
     assert response.status_code == status.HTTP_404_NOT_FOUND

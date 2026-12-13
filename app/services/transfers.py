@@ -14,7 +14,7 @@ class TransferService:
     async def create_transfer(
         self, sender_user_id: int, recipient_user_id: int, amount: Decimal
     ) -> bool:
-        """овтечает за безопасные переводы между пользователями"""
+        """отвечает за безопасные переводы между пользователями"""
         if sender_user_id == recipient_user_id:
             raise SelfTransferError()
 

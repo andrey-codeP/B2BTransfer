@@ -22,6 +22,6 @@ class SUserResponse(SUser):
 
 
 class SUserInDb(SUser):
-    """валидация того, что мы возращаем из репозитория"""
+    """валидация того, что мы возвращаем из репозитория"""
 
     hashed_password: str

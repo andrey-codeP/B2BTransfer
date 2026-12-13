@@ -49,7 +49,7 @@ class RefreshTokenRepository:
         await self.session.execute(query)
 
     async def get_refresh_token(self, hashed_token: str) -> RefreshToken:
-        """поулчаем хешированный токен и по нему ищем экземпляр в таблице"""
+        """получаем хешированный токен и по нему ищем экземпляр в таблице"""
         query = select(RefreshToken).where(RefreshToken.refresh_token == hashed_token)
         result = await self.session.execute(query)
         token = result.scalar_one_or_none()

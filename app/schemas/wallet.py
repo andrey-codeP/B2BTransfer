@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict
 
 class SWalletBase(BaseModel):
     """позволяем обращаться ко
-    всем наследникамкак к орм модели"""
+    всем наследникам как к орм модели"""
 
     model_config = ConfigDict(from_attributes=True)
 

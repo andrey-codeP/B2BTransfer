@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 
 class TransferTable(Base):
-    """храним в таблице кто кому сколкьо переводил"""
+    """храним в таблице кто кому сколько переводил"""
 
     __tablename__ = "transfers"
 

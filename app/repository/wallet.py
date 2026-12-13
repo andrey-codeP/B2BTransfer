@@ -9,7 +9,7 @@ class WalletRepository:
         self.session = session
 
     async def create_wallet(self, user_id: int) -> WalletTable:
-        """создаем кошелек по моделе SWalletCreate"""
+        """создаем кошелек по модели SWalletCreate"""
 
         wallet = WalletTable(user_id=user_id)
 
@@ -59,7 +59,7 @@ class WalletRepository:
     async def get_wallet_by_user_id_for_update(
         self, user_id: int
     ) -> WalletTable | None:
-        """блокируем строку кошелька  через юзер айди"""
+        """блокируем строку кошелька через юзер айди"""
         query = (
             select(WalletTable)
             .where(WalletTable.user_id == user_id, WalletTable.is_active == True)
