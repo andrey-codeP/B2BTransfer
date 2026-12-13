@@ -76,3 +76,11 @@ class UserRepository:
         user_model.username = new_username
 
         return user_model
+
+    async def get_user_by_username_including_deleted(
+        self, username: str
+    ) -> UserTable | None:
+        """для проверки уникальности — включая soft-deleted"""
+        query = select(UserTable).where(UserTable.username == username)
+        result = await self.session.execute(query)
+        return result.scalar_one_or_none()
