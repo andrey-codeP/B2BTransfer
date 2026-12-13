@@ -13,7 +13,7 @@ from app.cache.redis_conn import get_redis
 from app.database.dependencies.depends import get_session
 from app.database.models.base import Base
 from app.main import app
-from app.repository import WalletRepository
+from app.repository.wallet import WalletRepository
 
 DATABASE_URL = "postgresql+asyncpg://test:test@127.0.0.1:5433/test"
 
