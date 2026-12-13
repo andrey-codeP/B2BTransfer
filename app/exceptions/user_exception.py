@@ -10,16 +10,16 @@ class UsernameAlreadyExistsError(AppException):
 
 
 class UserNotFoundError(AppException):
-    """ошибка если пользователь не найден"""
+    """ошибка если юзер не найден"""
 
     status_code = 404
     error_code = "user_not_found"
     message = "User not found"
 
 
-class IncorrectPasswordError(AppException):
-    """ошибка для некорректного пароля"""
+class InvalidCredentialsError(AppException):
+    """ошибка для некорректного пароля или неправильного юзернейма"""
 
     status_code = 401
-    error_code = "incorrect_password"
-    message = "Incorrect password"
+    error_code = "invalid_username_or_password"
+    message = "Invalid username or password"
