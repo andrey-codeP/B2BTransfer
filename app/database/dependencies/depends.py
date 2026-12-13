@@ -9,7 +9,7 @@ from app.database.uow import UnitOfWork
 
 
 async def get_session() -> AsyncGenerator[AsyncSession, None]:
-    """зависемость - генератор выдающий сесии"""
+    """зависимость - генератор выдающий сессии"""
     async with async_session() as session:
         yield session
 
@@ -18,7 +18,7 @@ SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
 
 def get_uow(session: SessionDep) -> UnitOfWork:
-    """зависемость выдающая uow"""
+    """зависимость выдающая uow"""
     return UnitOfWork(session)
 
 

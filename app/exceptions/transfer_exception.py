@@ -10,7 +10,7 @@ class InsufficientFundsError(AppException):
 
 
 class SelfTransferError(AppException):
-    """ошикба если перевод был самому себе"""
+    """ошибка если перевод был самому себе"""
 
     status_code: int = 402
     error_code: str = "self_transfer"

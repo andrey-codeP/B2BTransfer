@@ -4,7 +4,6 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database.models import RefreshToken
-from app.exceptions.token_exception import InvalidTokenError
 
 
 class RefreshTokenRepository:
@@ -48,13 +47,17 @@ class RefreshTokenRepository:
         )
         await self.session.execute(query)
 
-    async def get_refresh_token(self, hashed_token: str) -> RefreshToken:
-        """поулчаем хешированный токен и по нему ищем экземпляр в таблице"""
-        query = select(RefreshToken).where(RefreshToken.refresh_token == hashed_token)
+    async def get_refresh_token(self, hashed_token: str) -> RefreshToken | None:
+        """получаем хешированный токен и по нему ищем экземпляр в таблице"""
+        query = (
+            select(RefreshToken)
+            .where(RefreshToken.refresh_token == hashed_token)
+            .with_for_update()
+        )
         result = await self.session.execute(query)
         token = result.scalar_one_or_none()
 
         if token is None:
-            raise InvalidTokenError
+            return None
 
         return token

@@ -1,11 +1,14 @@
+import asyncio
 from datetime import UTC, datetime, timedelta
 
 from app.config import settings
 from app.database.uow import UnitOfWork
 from app.exceptions.token_exception import InvalidTokenError
-from app.exceptions.user_exception import IncorrectPasswordError, UserNotFoundError
+from app.exceptions.user_exception import InvalidCredentialsError
 from app.security import password_manager
 from app.security.login import TokenManager
+
+_DUMMY_HASH = password_manager.create_hash_password("dummy")
 
 
 class LoginService:
@@ -17,15 +20,14 @@ class LoginService:
         async with self.uow as uow:
             user = await uow.user_rep.get_user_by_username(username=username)
 
-        if user is None:
-            raise UserNotFoundError()
-
-        hashed_password = user.hashed_password
+        hashed = user.hashed_password if user else _DUMMY_HASH
 
         # проверку пароля и генерация токена вынесена вне uow что бы не держать
         # транзакцию открытой, потому что CPU задачи
-        if password_manager.verify_password(password, hashed_password) is False:
-            raise IncorrectPasswordError()
+        ok = await asyncio.to_thread(password_manager.verify_password, password, hashed)
+
+        if user is None or not ok:
+            raise InvalidCredentialsError()
 
         access_token = TokenManager.create_access_token(user.id)
         refresh_token = TokenManager.create_refresh_token(user.id)
@@ -54,7 +56,7 @@ class LoginService:
         async with self.uow as uow:
             token_in_db = await uow.token_rep.get_refresh_token(hashed_token)
 
-            if token_in_db.expires_at < datetime.now(UTC):
+            if token_in_db is None or token_in_db.expires_at < datetime.now(UTC):
                 raise InvalidTokenError()
 
             new_access_token = TokenManager.create_access_token(user_id)

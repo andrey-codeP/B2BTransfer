@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fastapi import status
 from httpx import AsyncClient
+from redis.asyncio import Redis
 from sqlalchemy import update
 
 from app.database.models import RefreshToken
@@ -192,12 +193,12 @@ async def test_login_user_if_not_exist(test_client: AsyncClient):
         "password": "ValidPassword123",
     }
     login_result = await test_client.post("/auth/login", data=fake_payload)
-    assert login_result.status_code == status.HTTP_404_NOT_FOUND
+    assert login_result.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 @pytest.mark.asyncio
 async def test_login_if_password_no_correct(test_client: AsyncClient, user_model: dict):
-    """тестируем логин если пользователь с юзернеймом есть но пароль не верен"""
+    """тестируем логин если пользователь с юзернеймом есть, но пароль не верен"""
 
     await test_client.post("/auth/registry", json=user_model)
 
@@ -208,3 +209,38 @@ async def test_login_if_password_no_correct(test_client: AsyncClient, user_model
 
     login_result = await test_client.post("/auth/login", data=fake_payload)
     assert login_result.status_code == status.HTTP_401_UNAUTHORIZED
+
+
+@pytest.mark.asyncio
+async def test_rate_limit_func(
+    test_client: AsyncClient, user_model: dict, test_redis: Redis
+):
+    """тест для проверки рейт лимита"""
+    await test_client.post("/auth/registry", json=user_model)
+    for _ in range(5):
+        await test_client.post("/auth/login", data=user_model)
+
+    result = await test_client.post("/auth/login", data=user_model)
+    assert result.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+
+    await test_redis.flushdb()
+
+    result_after_60_sec = await test_client.post("/auth/login", data=user_model)
+    assert result_after_60_sec.status_code == status.HTTP_200_OK
+
+
+@pytest.mark.asyncio
+async def test_login_enumeration(test_client, user_model):
+    await test_client.post("/auth/registry", json=user_model)
+
+    # существующий юзер + неверный пароль
+    res1 = await test_client.post(
+        "/auth/login", data={"username": user_model["username"], "password": "wrong"}
+    )
+    # несуществующий юзер
+    res2 = await test_client.post(
+        "/auth/login", data={"username": "no_such_user_xyz", "password": "wrong"}
+    )
+
+    assert res1.status_code == res2.status_code == 401
+    assert res1.json() == res2.json()

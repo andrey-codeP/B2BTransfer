@@ -42,5 +42,11 @@ services:
       db:
         condition: service_healthy
 
+  redis:
+    image: redis:8.2.0
+    restart: always
+    ports:
+      - "6379:6379"
+
 volumes:
   pg_data:
