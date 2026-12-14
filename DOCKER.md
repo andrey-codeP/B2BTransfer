@@ -1,6 +1,6 @@
 # Docker и запуск B2BTransfers
 
-Документ описывает запуск приложения и тестовой PostgreSQL через Docker
+Документ описывает запуск приложения, PostgreSQL и Redis через Docker
 Compose.
 
 ## Требования
@@ -13,20 +13,19 @@ Compose.
 
 -   `Dockerfile` --- собирает образ FastAPI-приложения на
     `python:3.14-slim`.
--   `compose.yml` --- запускает API, PostgreSQL и отдельный сервис
+-   `compose.yml` --- запускает API, PostgreSQL, Redis и отдельный сервис
     Alembic-миграций.
--   `compose.test.yml` --- запускает отдельную PostgreSQL для тестов.
+-   `compose.test.yml` --- запускает отдельные PostgreSQL и Redis для
+    тестов.
 -   `.dockerignore` --- исключает локальные окружения, секреты и
     временные файлы из build context.
-
 
 ## Настройка `.env`
 
 Создай `.env` в корне проекта. Compose использует переменные
 `POSTGRES_DB`, `POSTGRES_USER` и `POSTGRES_PASSWORD` для контейнера
-PostgreSQL. Приложению также нужен `POSTGRES_URL`, который должен
-обращаться к сервису `db` по имени внутри Docker-сети, а не к
-`localhost`.
+PostgreSQL. Приложению также нужен `REDIS_URL`, который должен
+обращаться к сервису `redis` по имени внутри Docker-сети.
 
 Пример базовых переменных:
 
@@ -34,7 +33,7 @@ PostgreSQL. Приложению также нужен `POSTGRES_URL`, кото�
 POSTGRES_DB=b2btransfers
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=change_this_password
-POSTGRES_URL=postgresql+asyncpg://postgres:change_this_password@db:5432/b2btransfers
+REDIS_URL=redis://redis:6379/0
 ```
 
 Добавь в `.env` секрет JWT, алгоритм и настройки времени жизни
@@ -52,7 +51,7 @@ docker compose up --build
 
 Compose выполнит следующую последовательность:
 
-1.  Запустит PostgreSQL.
+1.  Запустит PostgreSQL и Redis.
 2.  Дождётся успешного healthcheck базы данных.
 3.  Запустит сервис `migrations` и выполнит `alembic upgrade head`.
 4.  После успешного завершения миграций запустит `backend`.
@@ -80,20 +79,21 @@ docker compose down -v
 
 ## Запуск тестов
 
-Тестовая конфигурация поднимает PostgreSQL 17 и публикует порт `5433` на
-хост-машину. В `tests/conftest.py` указан адрес:
+Тестовая конфигурация поднимает PostgreSQL 17 на порту `5433` и Redis на
+порту `6380`. В `tests/conftest.py` указаны адреса:
 
 ``` text
 postgresql+asyncpg://test:test@127.0.0.1:5433/test
+redis://localhost:6380
 ```
 
-Сначала запусти тестовую БД:
+Сначала запусти тестовые сервисы:
 
 ``` bash
-docker compose -f compose.test.yml up -d db-test
+docker compose -f compose.test.yml up -d db-test redis-test
 ```
 
-Убедись, что контейнер прошёл healthcheck:
+Убедись, что контейнеры прошли healthcheck:
 
 ``` bash
 docker compose -f compose.test.yml ps
@@ -106,7 +106,7 @@ docker compose -f compose.test.yml ps
 pytest
 ```
 
-После завершения останови тестовую БД:
+После завершения останови тестовые сервисы:
 
 ``` bash
 docker compose -f compose.test.yml down
@@ -118,10 +118,10 @@ docker compose -f compose.test.yml down
 docker compose -f compose.test.yml down -v
 ```
 
-Тесты подключаются к `127.0.0.1:5433`, поэтому приведённый способ
-предполагает запуск `pytest` на хост-машине. Если запускать тесты из
-другого контейнера, адрес БД нужно изменить на имя сервиса Docker-сети и
-соответствующий внутренний порт `5432`.
+Тесты подключаются к `127.0.0.1:5433` и `localhost:6380`, поэтому
+приведённый способ предполагает запуск `pytest` на хост-машине. Если
+запускать тесты из другого контейнера, адреса нужно изменить на имена
+сервисов Docker-сети и внутренние порты `5432` / `6379`.
 
 ## Полезные команды
 
@@ -158,5 +158,5 @@ docker compose build --no-cache
     поэтому конфигурация ориентирована на локальную разработку.
 -   `.env` передаётся контейнерам через `env_file`, а также используется
     Compose для подстановки переменных PostgreSQL.
--   Тестовая БД отделена от основной и использует другой порт и имя базы
-    данных.
+-   Тестовая БД и Redis отделены от основной и используют другие порты и
+    имена.
