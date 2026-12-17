@@ -19,8 +19,6 @@ class LoginService:
         """выдаем юзеру аксес и рефреш токен после проверок"""
         async with self.uow as uow:
             user = await uow.user_rep.get_user_by_username(username=username)
-            if user is None:
-                raise InvalidTokenError()
 
         hashed = user.hashed_password if user else _DUMMY_HASH
 
